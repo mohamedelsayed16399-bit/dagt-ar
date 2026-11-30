@@ -23,6 +23,7 @@ input[type=number],select{width:100%;padding:10px;border:1.5px solid #cbd5e1;bor
 #msg{text-align:center;margin:8px;font-weight:700;min-height:22px}
 .ok{color:#16a34a}.no{color:#dc2626}
 </style><link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
 </head><body>
 <header><h1>🗜️ ضغّط صورتك</h1><p>صغّر الصورة لحجم تحدده بالكيلوبايت، عشان ترفعها على موقع التقديم أو الحكومة. كله على جهازك.</p></header>
 <main>
@@ -74,4 +75,15 @@ $('dl').onclick=()=>{if(!out)return;const ext=out.type=='image/webp'?'webp':'jpg
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
 </script>
 
+<!-- زر تثبيت التطبيق (PWA) -->
+<button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
+<div id="pwa-install-help" hidden>
+  <p><strong>تثبيت يدوي:</strong></p>
+  <ul>
+    <li>أندرويد (Chrome): قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+    <li>آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+    <li>كمبيوتر (Chrome/Edge): أيقونة التثبيت في شريط العنوان ← «تثبيت».</li>
+  </ul>
+</div>
+<script src="./install.js" defer></script>
 </body></html>
