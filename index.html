@@ -22,7 +22,8 @@ input[type=number],select{width:100%;padding:10px;border:1.5px solid #cbd5e1;bor
 .cmp img{max-width:100%;max-height:150px;border-radius:8px}.cmp b{display:block;font-size:18px}
 #msg{text-align:center;margin:8px;font-weight:700;min-height:22px}
 .ok{color:#16a34a}.no{color:#dc2626}
-</style></head><body>
+</style><link rel="manifest" href="manifest.json">
+</head><body>
 <header><h1>🗜️ ضغّط صورتك</h1><p>صغّر الصورة لحجم تحدده بالكيلوبايت، عشان ترفعها على موقع التقديم أو الحكومة. كله على جهازك.</p></header>
 <main>
 <div class="c"><div id="drop">📷 اضغط لاختيار صورة أو اسحبها هنا</div><input id="f" type="file" accept="image/*" hidden></div>
@@ -35,7 +36,7 @@ input[type=number],select{width:100%;padding:10px;border:1.5px solid #cbd5e1;bor
 <button class="b" id="go">ضغط 🚀</button>
 </div>
 <div id="msg"></div>
-<div class="c" id="res" style="display:none"><div class="cmp"><div><small>قبل</small><img id="i0"><b id="s0"></b></div><div><small>بعد</small><img id="i1"><b id="s1"></b></div></div>
+<div class="c" id="res" style="display:none"><div class="cmp"><div><small>قبل</small><img alt="" id="i0"><b id="s0"></b></div><div><small>بعد</small><img alt="" id="i1"><b id="s1"></b></div></div>
 <button class="b" id="dl">تنزيل الصورة ⬇️</button></div>
 </main>
 <script>
@@ -68,4 +69,9 @@ $('msg').className='ok';$('msg').textContent=out.size<file.size?'تم ✅ الح
 }catch(e){$('msg').className='no';$('msg').textContent='الصورة دي مش مدعومة، جرّب غيرها'}
 go.disabled=false};
 $('dl').onclick=()=>{if(!out)return;const ext=out.type=='image/webp'?'webp':'jpg';const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=(file.name.replace(/\.[^.]+$/,'')||'image')+'-small.'+ext;document.body.appendChild(a);a.click();a.remove()};
-</script></body></html>
+</script>
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+</script>
+
+</body></html>

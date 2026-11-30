@@ -1,0 +1,12 @@
+{
+  "name": "ضغّط صورتك - صغّر حجم الصورة لحد ما تحدده (KB)",
+  "short_name": "ضغّط صورتك",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": []
+}
