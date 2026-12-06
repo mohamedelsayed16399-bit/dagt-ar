@@ -63,13 +63,15 @@ for(let step=0;step<12;step++){
 return best}
 $('go').onclick=async()=>{if(!file)return;const kb=+$('kb').value;if(!(kb>=5)){$('msg').textContent='اكتب حجم صح';return}
 const go=$('go');go.disabled=true;$('msg').className='';$('msg').textContent='بنضغط... ⏳';
-try{const img=await load($('i0').src);const r=await squeeze(img,kb*1024,$('fm').value,+$('mx').value);
+try{const img=await load($('i0').src);
+if(file.size<=kb*1024){out=file;if(u1)URL.revokeObjectURL(u1);u1=URL.createObjectURL(out);$('i1').src=u1;$('s1').textContent=fs(out.size)+' ('+img.naturalWidth+'×'+img.naturalHeight+')';$('res').style.display='block';$('msg').className='ok';$('msg').textContent='الصورة أصلاً أصغر من المطلوب — هتنزل زي ما هي من غير إعادة ضغط';go.disabled=false;return}
+const r=await squeeze(img,kb*1024,$('fm').value,+$('mx').value);
 if(!r){$('msg').className='no';$('msg').textContent=$('fm').value=='image/avif'?'المتصفح ده مش بيدعم AVIF، جرّب WebP أو JPG':'مقدرناش نوصل للحجم ده، جرّب رقم أكبر';}
 else{out=r.blob;if(u1)URL.revokeObjectURL(u1);u1=URL.createObjectURL(out);$('i1').src=u1;$('s1').textContent=fs(out.size)+' ('+r.w+'×'+r.h+')';$('res').style.display='block';
 $('msg').className='ok';$('msg').textContent=out.size<file.size?'تم ✅ الحجم قل '+Math.round(100-out.size/file.size*100)+'%':'الصورة أصلاً أصغر من المطلوب'}
 }catch(e){$('msg').className='no';$('msg').textContent='الصورة دي مش مدعومة، جرّب غيرها'}
 go.disabled=false};
-$('dl').onclick=()=>{if(!out)return;const ext=out.type=='image/webp'?'webp':out.type=='image/avif'?'avif':'jpg';const a=document.createElement('a');const du=URL.createObjectURL(out);a.href=du;a.download=(file.name.replace(/\.[^.]+$/,'')||'image')+'-small.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(du),4000)};
+$('dl').onclick=()=>{if(!out)return;const ext=out.type=='image/webp'?'webp':out.type=='image/avif'?'avif':out.type=='image/png'?'png':out.type=='image/gif'?'gif':out.type=='image/jpeg'?'jpg':((file.name.match(/\.([^.]+)$/)||[])[1]||'jpg');const a=document.createElement('a');const du=URL.createObjectURL(out);a.href=du;a.download=(file.name.replace(/\.[^.]+$/,'')||'image')+'-small.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(du),4000)};
 window.addEventListener('beforeunload',()=>{if(u0)URL.revokeObjectURL(u0);if(u1)URL.revokeObjectURL(u1)});
 </script>
 <script>
