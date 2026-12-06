@@ -41,7 +41,7 @@ input[type=number],select{width:100%;padding:10px;border:1.5px solid #cbd5e1;bor
 <button class="b" id="dl">تنزيل الصورة ⬇️</button></div>
 </main>
 <script>
-const $=id=>document.getElementById(id);let file=null,out=null;
+const $=id=>document.getElementById(id);let file=null,out=null,u0=null,u1=null;
 [20,50,100,200,500].forEach(k=>{const b=document.createElement('button');b.textContent=k+' KB';b.onclick=()=>{$('kb').value=k;mark()};$('pz').appendChild(b)});
 function mark(){[...$('pz').children].forEach(b=>b.classList.toggle('on',parseInt(b.textContent)==+$('kb').value))}
 $('kb').oninput=mark;mark();
@@ -49,7 +49,7 @@ $('drop').onclick=()=>$('f').click();
 $('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();pick(e.dataTransfer.files[0])};
 $('f').onchange=()=>pick($('f').files[0]);
 const fs=n=>n>1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB';
-function pick(f){if(!f||!/^image\//.test(f.type))return;file=f;out=null;$('res').style.display='none';$('opt').style.display='block';$('msg').textContent='';$('drop').textContent='✅ '+f.name.slice(0,30)+' ('+fs(f.size)+') - اضغط لتغيير الصورة';$('i0').src=URL.createObjectURL(f);$('s0').textContent=fs(f.size)}
+function pick(f){if(!f||!/^image\//.test(f.type))return;file=f;out=null;$('res').style.display='none';$('opt').style.display='block';$('msg').textContent='';$('drop').textContent='✅ '+f.name.slice(0,30)+' ('+fs(f.size)+') - اضغط لتغيير الصورة';if(u0)URL.revokeObjectURL(u0);if(u1){URL.revokeObjectURL(u1);u1=null}u0=URL.createObjectURL(f);$('i0').src=u0;$('s0').textContent=fs(f.size)}
 function load(u){return new Promise((r,j)=>{const m=new Image();m.onload=()=>r(m);m.onerror=j;m.src=u})}
 const blob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 async function enc(img,w,h,t,q){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);return blob(c,t,q)}
@@ -65,11 +65,12 @@ $('go').onclick=async()=>{if(!file)return;const kb=+$('kb').value;if(!(kb>=5)){$
 const go=$('go');go.disabled=true;$('msg').className='';$('msg').textContent='بنضغط... ⏳';
 try{const img=await load($('i0').src);const r=await squeeze(img,kb*1024,$('fm').value,+$('mx').value);
 if(!r){$('msg').className='no';$('msg').textContent='مقدرناش نوصل للحجم ده، جرّب رقم أكبر';}
-else{out=r.blob;$('i1').src=URL.createObjectURL(out);$('s1').textContent=fs(out.size)+' ('+r.w+'×'+r.h+')';$('res').style.display='block';
+else{out=r.blob;if(u1)URL.revokeObjectURL(u1);u1=URL.createObjectURL(out);$('i1').src=u1;$('s1').textContent=fs(out.size)+' ('+r.w+'×'+r.h+')';$('res').style.display='block';
 $('msg').className='ok';$('msg').textContent=out.size<file.size?'تم ✅ الحجم قل '+Math.round(100-out.size/file.size*100)+'%':'الصورة أصلاً أصغر من المطلوب'}
 }catch(e){$('msg').className='no';$('msg').textContent='الصورة دي مش مدعومة، جرّب غيرها'}
 go.disabled=false};
-$('dl').onclick=()=>{if(!out)return;const ext=out.type=='image/webp'?'webp':'jpg';const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=(file.name.replace(/\.[^.]+$/,'')||'image')+'-small.'+ext;document.body.appendChild(a);a.click();a.remove()};
+$('dl').onclick=()=>{if(!out)return;const ext=out.type=='image/webp'?'webp':'jpg';const a=document.createElement('a');const du=URL.createObjectURL(out);a.href=du;a.download=(file.name.replace(/\.[^.]+$/,'')||'image')+'-small.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(du),4000)};
+window.addEventListener('beforeunload',()=>{if(u0)URL.revokeObjectURL(u0);if(u1)URL.revokeObjectURL(u1)});
 </script>
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
