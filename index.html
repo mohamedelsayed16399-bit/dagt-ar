@@ -32,7 +32,7 @@ input[type=number],select{width:100%;padding:10px;border:1.5px solid #cbd5e1;bor
 <b>الحجم المطلوب</b>
 <div class="pz" id="pz"></div>
 <label>أو اكتب الحجم بالكيلوبايت</label><input id="kb" type="number" min="5" max="5000" value="100">
-<label>الصيغة</label><select id="fm"><option value="image/jpeg">JPG (الأنسب)</option><option value="image/webp">WebP (أصغر)</option></select>
+<label>الصيغة</label><select id="fm"><option value="image/jpeg">JPG (الأنسب)</option><option value="image/webp">WebP (أصغر)</option><option value="image/avif">AVIF (أصغر بكتير — متصفحات حديثة)</option></select>
 <label>أقصى عرض أو طول بالبكسل (للصور الكبيرة)</label><select id="mx"><option value="0">زي الأصل</option><option value="1600">1600</option><option value="1200">1200</option><option value="800">800</option><option value="600">600</option></select>
 <button class="b" id="go">ضغط 🚀</button>
 </div>
@@ -51,25 +51,25 @@ $('f').onchange=()=>pick($('f').files[0]);
 const fs=n=>n>1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB';
 function pick(f){if(!f||!/^image\//.test(f.type))return;file=f;out=null;$('res').style.display='none';$('opt').style.display='block';$('msg').textContent='';$('drop').textContent='✅ '+f.name.slice(0,30)+' ('+fs(f.size)+') - اضغط لتغيير الصورة';if(u0)URL.revokeObjectURL(u0);if(u1){URL.revokeObjectURL(u1);u1=null}u0=URL.createObjectURL(f);$('i0').src=u0;$('s0').textContent=fs(f.size)}
 function load(u){return new Promise((r,j)=>{const m=new Image();m.onload=()=>r(m);m.onerror=j;m.src=u})}
-const blob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+const blob=(c,t,q)=>new Promise(r=>c.toBlob(b=>r(b&&b.type===t?b:null),t,q));
 async function enc(img,w,h,t,q){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);return blob(c,t,q)}
 async function squeeze(img,target,t,mx){let w=img.naturalWidth,h=img.naturalHeight;if(mx&&Math.max(w,h)>mx){const s=mx/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
 let best=null;
 for(let step=0;step<12;step++){
  let lo=.05,hi=.95,b=null;
- for(let i=0;i<7;i++){const q=(lo+hi)/2,x=await enc(img,w,h,t,q);if(x.size<=target){b=x;lo=q}else hi=q}
+ for(let i=0;i<7;i++){const q=(lo+hi)/2,x=await enc(img,w,h,t,q);if(!x)return null;if(x.size<=target){b=x;lo=q}else hi=q}
  if(b){best={blob:b,w,h};break}
  w=Math.round(w*.85);h=Math.round(h*.85);if(w<40||h<40)break}
 return best}
 $('go').onclick=async()=>{if(!file)return;const kb=+$('kb').value;if(!(kb>=5)){$('msg').textContent='اكتب حجم صح';return}
 const go=$('go');go.disabled=true;$('msg').className='';$('msg').textContent='بنضغط... ⏳';
 try{const img=await load($('i0').src);const r=await squeeze(img,kb*1024,$('fm').value,+$('mx').value);
-if(!r){$('msg').className='no';$('msg').textContent='مقدرناش نوصل للحجم ده، جرّب رقم أكبر';}
+if(!r){$('msg').className='no';$('msg').textContent=$('fm').value=='image/avif'?'المتصفح ده مش بيدعم AVIF، جرّب WebP أو JPG':'مقدرناش نوصل للحجم ده، جرّب رقم أكبر';}
 else{out=r.blob;if(u1)URL.revokeObjectURL(u1);u1=URL.createObjectURL(out);$('i1').src=u1;$('s1').textContent=fs(out.size)+' ('+r.w+'×'+r.h+')';$('res').style.display='block';
 $('msg').className='ok';$('msg').textContent=out.size<file.size?'تم ✅ الحجم قل '+Math.round(100-out.size/file.size*100)+'%':'الصورة أصلاً أصغر من المطلوب'}
 }catch(e){$('msg').className='no';$('msg').textContent='الصورة دي مش مدعومة، جرّب غيرها'}
 go.disabled=false};
-$('dl').onclick=()=>{if(!out)return;const ext=out.type=='image/webp'?'webp':'jpg';const a=document.createElement('a');const du=URL.createObjectURL(out);a.href=du;a.download=(file.name.replace(/\.[^.]+$/,'')||'image')+'-small.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(du),4000)};
+$('dl').onclick=()=>{if(!out)return;const ext=out.type=='image/webp'?'webp':out.type=='image/avif'?'avif':'jpg';const a=document.createElement('a');const du=URL.createObjectURL(out);a.href=du;a.download=(file.name.replace(/\.[^.]+$/,'')||'image')+'-small.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(du),4000)};
 window.addEventListener('beforeunload',()=>{if(u0)URL.revokeObjectURL(u0);if(u1)URL.revokeObjectURL(u1)});
 </script>
 <script>
