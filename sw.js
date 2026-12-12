@@ -1,5 +1,5 @@
 // service worker لـdagt-ar — التحديثات توصل للمستخدم على طول، والأوفلاين كامل (الصفحة + الأيقونات)
-const CACHE = 'dagt-ar-v8';
+const CACHE = 'dagt-ar-v9';
 const PREFIX = 'dagt-ar-';
 const CORE = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './install.js'];
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
